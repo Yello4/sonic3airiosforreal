@@ -95,7 +95,7 @@ jobs:
           mkdir -p "$APP_PATH/gamedata/sonic3air" "$APP_PATH/gamedata/oxygenengine"
           cp -R Oxygen/sonic3air/data "$APP_PATH/gamedata/sonic3air/data"
           cp -R Oxygen/sonic3air/scripts "$APP_PATH/gamedata/sonic3air/scripts"
-          cp Oxygen/sonic3air/config.json "$APP_PATH/gamedata/sonic3air/config.json"
+          cp Oxygen/sonic3air/build/_ios/config.json "$APP_PATH/gamedata/sonic3air/config.json"
           cp -R Oxygen/oxygenengine/data "$APP_PATH/gamedata/oxygenengine/data"
           du -sh "$APP_PATH/gamedata"
           # Game data (from this repo) must be inside

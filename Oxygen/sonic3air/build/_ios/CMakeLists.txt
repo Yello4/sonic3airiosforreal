@@ -180,7 +180,7 @@ add_custom_command(TARGET Sonic3AIR POST_BUILD
 	COMMAND ${CMAKE_COMMAND} -E make_directory "${BUNDLE_GAMEDATA_DIR}/sonic3air"
 	COMMAND ${CMAKE_COMMAND} -E copy_directory "${S3AIR_DIR}/data" "${BUNDLE_GAMEDATA_DIR}/sonic3air/data"
 	COMMAND ${CMAKE_COMMAND} -E copy_directory "${S3AIR_DIR}/scripts" "${BUNDLE_GAMEDATA_DIR}/sonic3air/scripts"
-	COMMAND ${CMAKE_COMMAND} -E copy "${S3AIR_DIR}/config.json" "${BUNDLE_GAMEDATA_DIR}/sonic3air/config.json"
+	COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/config.json" "${BUNDLE_GAMEDATA_DIR}/sonic3air/config.json"
 	COMMAND ${CMAKE_COMMAND} -E copy_directory "${OXYGEN_DIR}/data" "${BUNDLE_GAMEDATA_DIR}/oxygenengine/data"
 	COMMENT "Copying Sonic 3 A.I.R. game data (no ROM) into the app bundle"
 	VERBATIM
