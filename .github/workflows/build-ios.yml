@@ -89,6 +89,15 @@ jobs:
           echo "App bundle: $APP_PATH"
           ls -la "$APP_PATH"
           du -sh "$APP_PATH"
+          # Copy the repo's game data (no ROM) into the bundle. The CMake post-build
+          # step does not reliably reach the .app under the Xcode generator, so do it here.
+          rm -rf "$APP_PATH/gamedata"
+          mkdir -p "$APP_PATH/gamedata/sonic3air" "$APP_PATH/gamedata/oxygenengine"
+          cp -R Oxygen/sonic3air/data "$APP_PATH/gamedata/sonic3air/data"
+          cp -R Oxygen/sonic3air/scripts "$APP_PATH/gamedata/sonic3air/scripts"
+          cp Oxygen/sonic3air/config.json "$APP_PATH/gamedata/sonic3air/config.json"
+          cp -R Oxygen/oxygenengine/data "$APP_PATH/gamedata/oxygenengine/data"
+          du -sh "$APP_PATH/gamedata"
           # Game data (from this repo) must be inside
           for p in gamedata/sonic3air/data/metadata.json gamedata/sonic3air/data/images/icon.png gamedata/sonic3air/scripts/main.lemon gamedata/sonic3air/config.json gamedata/oxygenengine/data/oxygen_icon.png; do
             if [ ! -e "$APP_PATH/$p" ]; then echo "::error::Missing in app bundle: $p"; exit 1; fi
