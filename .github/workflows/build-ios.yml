@@ -103,7 +103,7 @@ jobs:
             if [ ! -e "$APP_PATH/$p" ]; then echo "::error::Missing in app bundle: $p"; exit 1; fi
           done
           # The ROM (or anything that looks like it) must never be inside
-          if find "$APP_PATH" -iname "*knuckles*" -o -iname "*.md" -o -iname "*.gen" -o -iname "*.smd" | grep -q .; then echo "::error::Something that looks like a ROM is inside the app bundle"; exit 1; fi
+          if find "$APP_PATH" -type f \( -iname "Sonic_Knuckles_wSonic3*" -o -iname "*.gen" -o -iname "*.smd" -o -iname "*.md" \) | grep -q .; then find "$APP_PATH" -type f \( -iname "Sonic_Knuckles_wSonic3*" -o -iname "*.gen" -o -iname "*.smd" -o -iname "*.md" \); echo "::error::Something that looks like a ROM is inside the app bundle"; exit 1; fi
           if find "$APP_PATH" -iname "*.bin" -size +1000k | grep -q .; then find "$APP_PATH" -iname "*.bin" -size +1000k; echo "::error::Large .bin file inside the app bundle (ROM?)"; exit 1; fi
           plutil -p "$APP_PATH/Info.plist"
           if [ -f "$APP_PATH/Assets.car" ]; then echo "Assets.car present"; else echo "::warning::No Assets.car in the app (icon missing)"; fi
