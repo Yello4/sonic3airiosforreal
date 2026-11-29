@@ -1,0 +1,48 @@
+
+=== iOS build (unofficial port) ===
+
+The iOS app is normally built by GitHub Actions, see ".github/workflows/build-ios.yml" in the repository root.
+Every push to the "ios-port" branch produces an unsigned .ipa as a workflow artifact; pushing a tag "ios-v*" also publishes a pre-release.
+The .ipa is unsigned: sideloading tools (SideStore, AltStore, Sideloadly) sign it with the player's own Apple ID. See "docs/iOS-GUIDE.md".
+
+
+Building by hand on a Mac (Xcode 15 or newer, CMake 3.20 or newer), starting in the repository root:
+
+1. Build SDL2 for iOS from the copy in this repo, as a static library:
+	cmake -S framework/external/sdl/SDL2 -B /tmp/sdl2-build -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 \
+	      -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/tmp/sdl2-ios \
+	      -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF
+	cmake --build /tmp/sdl2-build --config Release
+	cmake --install /tmp/sdl2-build --config Release
+
+2. Generate the Xcode project:
+	cmake -S Oxygen/sonic3air/build/_ios -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 \
+	      -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DSDL2_DIR=/tmp/sdl2-ios/lib/cmake/SDL2
+
+3. Build (unsigned), or open build-ios/Sonic3AIR_iOS.xcodeproj in Xcode and set up signing to run it on a device:
+	cmake --build build-ios --config Release --target Sonic3AIR -- -sdk iphoneos CODE_SIGNING_ALLOWED=NO
+
+4. Package: put the Sonic3AIR.app from build-ios/Release-iphoneos into a folder named "Payload", zip that folder, rename the zip to .ipa.
+
+
+How the app is laid out:
+	- App bundle (read-only), copied there by a post-build step in CMakeLists.txt:
+		Sonic3AIR.app/gamedata/sonic3air/data, scripts, config.json   (from Oxygen/sonic3air)
+		Sonic3AIR.app/gamedata/oxygenengine/data                      (from Oxygen/oxygenengine)
+	  The game runs with "Sonic3AIR.app/gamedata/sonic3air" as working directory, so it finds its data the same way the
+	  Linux / development builds do. The data is used unpacked (no gamedata.bin etc. needed), and the scripts are compiled
+	  when the game starts.
+	- Documents folder (visible in the Files app as "On My iPhone > Sonic 3 A.I.R."), the equivalent of %AppData%/Sonic3AIR on Windows:
+		Sonic_Knuckles_wSonic3.bin   the ROM, provided by the player (also accepted with different upper/lower case;
+		                             any other 4 MB .bin file in there or in mods/ is copied to this name)
+		mods/                        mod .zip files or mod folders
+		settings.json, settings_input.json, storage/, savestates/   written by the game
+		log.txt, log-previous.txt    written by the iOS startup code (see source/sonic3air/platform/ios)
+		logfile.txt                  the engine's own log
+		README.txt                   short help for players
+
+	- Rendering uses the OpenGL ES 2.0 hardware renderer path, the same one as Android. SDL on iOS renders into its own
+	  framebuffer object instead of framebuffer 0, so rmx::OpenGLHelper::mDefaultFramebuffer / mDefaultRenderbuffer hold
+	  the window's handles (set in EngineMain::createWindow).
+
+No ROM or other SEGA game data must ever be added to the app or to this repository.
