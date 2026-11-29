@@ -84,7 +84,12 @@ namespace
 		"   Put mod .zip files, or unzipped mod folders, into the \"mods\" folder.\n"
 		"   Then turn them on in the game: Main menu > Mods.\n"
 		"\n"
-		"3) IF SOMETHING GOES WRONG\n"
+		"3) SETTINGS FILE (optional)\n"
+		"   config.json is a copy of the game's settings file that you can edit.\n"
+		"   \"StartPhase\": 0 = disclaimer, 1 = title screen, 2 = main menu.\n"
+		"   Delete config.json to get the default one back next time you open the game.\n"
+		"\n"
+		"4) IF SOMETHING GOES WRONG\n"
 		"   log.txt          = what happened the last time you played\n"
 		"   log-previous.txt = the time before that\n"
 		"   logfile.txt      = the game engine's own log\n"
@@ -527,6 +532,23 @@ namespace IOSPlatform
 		}
 		iosLog("Game data folder: %s (data: %s, scripts: %s, engine data: %s)", gameDataPath.c_str(),
 			 directoryExists("data") ? "ok" : "MISSING", directoryExists("scripts") ? "ok" : "MISSING", directoryExists("../oxygenengine/data") ? "ok" : "MISSING");
+
+		// Put an editable copy of config.json into Documents on first launch
+		//  -> The engine prefers "<app data>/config.json" over the bundled one (see EngineMain::loadConfigJson),
+		//     so the user can change settings like "StartPhase" in the Files app. Delete it to get the defaults back.
+		{
+			const std::string userConfigPath = gDocumentsPath + "/config.json";
+			if (readTextFile(userConfigPath).empty())
+			{
+				const std::string bundled = readTextFile("config.json");
+				const bool written = !bundled.empty() && writeTextFile(userConfigPath, bundled.c_str());
+				iosLog("Copied config.json to Documents: %s", written ? "yes" : "FAILED");
+			}
+			else
+			{
+				iosLog("Using config.json from Documents");
+			}
+		}
 
 		// Check for the ROM
 		if (!waitForRom())
