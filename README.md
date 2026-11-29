@@ -36,9 +36,21 @@ For information on how to build for different platforms, find the readme files i
 * Android: "_android"
 * Web:     "_emscripten"
 * Switch:  "_make" (unmaintained)
+* iOS:     "_ios" (unofficial port, see "iOS port" below)
 
 Additional platform ports:
 * Vita: See https://github.com/v-atamanenko/sonic3air
+
+
+## iOS port
+
+This fork adds an unofficial iPhone / iPad build of Sonic 3 A.I.R. that is built on GitHub Actions (no Mac needed) and installed by sideloading.
+
+* **Credits:** Sonic 3 A.I.R. and the Oxygen Engine are made by **Eukaryot** (https://sonic3air.org). The earlier Mac and iOS work in "Oxygen/sonic3air/build/_xcode" (incl. the iOS app icon and launch screen reused here) is by **Sappharad**. This port only adds the iOS platform glue on top.
+* **The ROM is user-supplied.** The app contains no ROM and no SEGA game data and never downloads any. Every player copies their own `Sonic_Knuckles_wSonic3.bin` (from the Steam version of Sonic 3 & Knuckles) into the app's folder with the Files app.
+* **Player guide:** [docs/iOS-GUIDE.md](docs/iOS-GUIDE.md) (download, sideload without a Mac, add the ROM and mods, troubleshooting)
+* **Build:** "Oxygen/sonic3air/build/_ios/how-to-build.txt" and ".github/workflows/build-ios.yml" (unsigned .ipa as workflow artifact; pushing a tag `ios-v*` publishes a pre-release)
+* **Licence:** like the rest of this repository, GPL-3.0 (see LICENSE).
 
 
 ## External dependencies
