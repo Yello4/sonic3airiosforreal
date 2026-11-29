@@ -11,6 +11,9 @@
 #include "sonic3air/GameArgumentsReader.h"
 #include "sonic3air/helper/PackageBuilder.h"
 #include "sonic3air/platform/PlatformSpecifics.h"
+#if defined(PLATFORM_IOS)
+	#include "sonic3air/platform/ios/IOSPlatform.h"
+#endif
 
 #include "oxygen/platform/PlatformFunctions.h"
 
@@ -48,6 +51,12 @@ int main(int argc, char** argv)
 {
 	EngineMain::earlySetup();
 	PlatformSpecifics::platformStartup();
+
+#if defined(PLATFORM_IOS)
+	// iOS: Prepare log.txt, the Documents folder and the ROM, and switch to the game data inside the app bundle
+	if (!IOSPlatform::startup())
+		return 0;
+#endif
 
 	GameArgumentsReader arguments;
 

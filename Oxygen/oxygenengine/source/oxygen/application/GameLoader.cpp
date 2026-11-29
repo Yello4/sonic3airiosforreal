@@ -80,6 +80,10 @@ GameLoader::UpdateResult GameLoader::updateLoading()
 					mState = State::WAITING_FOR_ROM;
 					return UpdateResult::CONTINUE;
 
+				#elif defined(PLATFORM_IOS)
+					RMX_ERROR("The game ROM could not be loaded!\n\nOpen the Files app and go to: On My iPhone > Sonic 3 A.I.R.\nPut your own " + gameProfile.mRomInfos[0].mSteamGameName + " ROM there, named \"" + WString(gameProfile.mRomInfos[0].mSteamRomName).toStdString() + "\" (about 4 MB, from the Steam version).\n\nIf the file is already there, it might be the wrong ROM or a damaged copy. See README.txt in that folder.\n\nThe app will now close.", );
+					return UpdateResult::FAILURE;
+
 				#else
 					RMX_ERROR("ROM could not be loaded!\nAn original " + gameProfile.mRomInfos[0].mSteamGameName + " ROM must be added manually. See the Manual for details.\n\nThe application will now close.", );
 					return UpdateResult::FAILURE;

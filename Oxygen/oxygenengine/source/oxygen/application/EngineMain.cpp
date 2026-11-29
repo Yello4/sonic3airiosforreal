@@ -38,6 +38,9 @@
 #if defined(PLATFORM_ANDROID)
 	#include "oxygen/platform/android/AndroidJavaInterface.h"
 #endif
+#if defined(PLATFORM_IOS)
+	#include <SDL_syswm.h>
+#endif
 
 
 #if defined(PLATFORM_WINDOWS) || defined(PLATFORM_LINUX)
@@ -378,7 +381,12 @@ void EngineMain::initDirectories()
 	#elif defined(PLATFORM_VITA)
 		// Vita
 		config.mAppDataPath = L"ux0:data/sonic3air/savedata/";
-	#elif !defined(PLATFORM_IOS)
+	#elif defined(PLATFORM_IOS)
+		// iOS: The app's "Documents" folder (visible in the Files app), set up by the iOS platform startup code
+		config.mAppDataPath = PlatformFunctions::getAppDataPath();
+		if (!config.mAppDataPath.empty() && config.mAppDataPath.back() != L'/')
+			config.mAppDataPath += L'/';
+	#else
 		// Choose app data path
 		{
 			const std::wstring appDataPath = PlatformFunctions::getAppDataPath();
@@ -789,6 +797,21 @@ bool EngineMain::createWindow()
 			SDL_GLContext context = SDL_GL_CreateContext(mSDLWindow);
 			if (nullptr != context)
 			{
+			#if defined(PLATFORM_IOS) && defined(RMX_WITH_OPENGL_SUPPORT)
+				// SDL on iOS does not render into framebuffer 0, but into its own framebuffer object; remember its handles
+				SDL_SysWMinfo wmInfo;
+				SDL_VERSION(&wmInfo.version);
+				if (SDL_GetWindowWMInfo(mSDLWindow, &wmInfo) && wmInfo.subsystem == SDL_SYSWM_UIKIT)
+				{
+					rmx::OpenGLHelper::mDefaultFramebuffer = wmInfo.info.uikit.framebuffer;
+					rmx::OpenGLHelper::mDefaultRenderbuffer = wmInfo.info.uikit.colorbuffer;
+					RMX_LOG_INFO("iOS window framebuffer: " << wmInfo.info.uikit.framebuffer << ", colorbuffer: " << wmInfo.info.uikit.colorbuffer);
+				}
+				else
+				{
+					RMX_LOG_INFO("Could not get iOS window framebuffer: " << SDL_GetError());
+				}
+			#endif
 				RMX_LOG_INFO("Vsync setup...");
 				setVSyncMode(config.mFrameSync);
 			}
