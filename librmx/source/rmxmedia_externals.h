@@ -75,8 +75,16 @@
 #elif defined(PLATFORM_IOS)
 	#define RMX_USE_GLES2
 	#define GL_GLEXT_PROTOTYPES
+	#define GLES_SILENCE_DEPRECATION	// OpenGL ES is deprecated on iOS, but still works fine
 	#include <OpenGLES/ES2/gl.h>
 	#include <OpenGLES/ES2/glext.h>
+	// Apple's ES2 headers only have the EXT_blend_minmax names (supported by all iOS devices)
+	#ifndef GL_MIN
+		#define GL_MIN GL_MIN_EXT
+	#endif
+	#ifndef GL_MAX
+		#define GL_MAX GL_MAX_EXT
+	#endif
 
 #elif defined(PLATFORM_SWITCH)
 	#include <EGL/egl.h>    // EGL library
