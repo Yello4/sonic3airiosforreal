@@ -27,6 +27,15 @@ namespace rmx
 		static const constexpr GLint FORMAT_RGBA  = GL_RGBA8;
 		static const constexpr GLint FORMAT_DEPTH = GL_DEPTH_COMPONENT;
 	#endif
+
+	public:
+		// Handles of the framebuffer / renderbuffer that represent the window ("the screen")
+		//  -> These are 0 on most platforms, but on iOS, SDL renders into its own framebuffer object, so binding 0 would draw into nothing
+		static inline GLuint mDefaultFramebuffer = 0;
+		static inline GLuint mDefaultRenderbuffer = 0;
+
+		static void bindDefaultFramebuffer()  { glBindFramebuffer(GL_FRAMEBUFFER, mDefaultFramebuffer); }
+		static void bindDefaultRenderbuffer() { glBindRenderbuffer(GL_RENDERBUFFER, mDefaultRenderbuffer); }
 	};
 }
 

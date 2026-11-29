@@ -56,7 +56,7 @@ void Renderbuffer::setSize(int width, int height)
 	mHeight = height;
 	glBindRenderbuffer(GL_RENDERBUFFER, mHandle);
 	glRenderbufferStorage(GL_RENDERBUFFER, mFormat, mWidth, mHeight);
-	glBindRenderbuffer(GL_RENDERBUFFER, 0);
+	rmx::OpenGLHelper::bindDefaultRenderbuffer();
 }
 
 void Renderbuffer::destroy()
@@ -177,7 +177,7 @@ void Framebuffer::bind()
 
 void Framebuffer::unbind()
 {
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	rmx::OpenGLHelper::bindDefaultFramebuffer();
 }
 
 void Framebuffer::activate()

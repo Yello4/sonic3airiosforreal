@@ -200,7 +200,7 @@ void OpenGLUpscaler::renderImage(const Recti& rect, GLuint textureHandle, Vec2i 
 		glDrawArrays(GL_TRIANGLES, 0, 6);
 
 		// And then the second pass
-		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		rmx::OpenGLHelper::bindDefaultFramebuffer();
 
 		if (mPass0Texture.getSize() != textureResolution)
 		{

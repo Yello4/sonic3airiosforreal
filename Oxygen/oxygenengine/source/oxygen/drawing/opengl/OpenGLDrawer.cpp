@@ -443,7 +443,7 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 				SetWindowRenderTargetDrawCommand& dc = drawCommand->as<SetWindowRenderTargetDrawCommand>();
 
 				// Bind no frame buffer at all
-				glBindFramebuffer(GL_FRAMEBUFFER, 0);
+				rmx::OpenGLHelper::bindDefaultFramebuffer();
 
 				const Recti& viewport = dc.mViewport;
 				mInternal.mCurrentViewport = viewport;
@@ -719,6 +719,10 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 
 void OpenGLDrawer::presentScreen()
 {
+#if defined(PLATFORM_IOS)
+	// SDL on iOS presents whatever renderbuffer is bound, so make sure it's the window's one
+	rmx::OpenGLHelper::bindDefaultRenderbuffer();
+#endif
 	SDL_GL_SwapWindow(mInternal.mOutputWindow);
 }
 

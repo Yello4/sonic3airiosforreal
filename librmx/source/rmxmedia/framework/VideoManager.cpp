@@ -227,6 +227,9 @@ namespace rmx
 		#ifdef RMX_WITH_OPENGL_SUPPORT
 			if (mVideoConfig.mRenderer == VideoConfig::Renderer::OPENGL)
 			{
+			#if defined(PLATFORM_IOS)
+				OpenGLHelper::bindDefaultRenderbuffer();	// SDL on iOS presents whatever renderbuffer is bound
+			#endif
 				SDL_GL_SwapWindow(mMainWindow);
 			}
 		#endif
