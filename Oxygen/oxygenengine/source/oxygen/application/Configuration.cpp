@@ -246,7 +246,10 @@ Configuration::Configuration()
 	mAudio.mUseAudioThreading = false;
 #endif
 
-#if defined(PLATFORM_ANDROID) || defined(PLATFORM_IOS) || defined(PLATFORM_WEB)
+#if defined(PLATFORM_IOS)
+	// Use a larger default UI scale on iOS as well; but ImGui works in points there (about 1/3 of the pixel resolution), not pixels like on Android, so 2.5 would be way too large
+	mDevMode.mUIScale = 1.5f;
+#elif defined(PLATFORM_ANDROID) || defined(PLATFORM_WEB)
 	// Use a much larger default UI scale on mobile platforms, otherwise it's too finicky to interact with ImGui at all
 	mDevMode.mUIScale = 2.5f;
 #endif
