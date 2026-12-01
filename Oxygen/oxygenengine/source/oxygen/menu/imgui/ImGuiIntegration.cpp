@@ -111,7 +111,7 @@ void ImGuiIntegration::startup()
 	loadFont("data/font/ttf/DroidSans.ttf", 15.0f, mDefaultFont);
 	refreshImGuiStyle();
 
-#if defined(PLATFORM_ANDROID)
+#if defined(PLATFORM_ANDROID) || defined(PLATFORM_IOS)
 	// Configure SDL to interpret finger taps as mouse clicks as well for mobile devices
 	SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "1");
 #endif
@@ -210,7 +210,7 @@ void ImGuiIntegration::endFrame()
 
 	mGlobalScreenOffset.set(0, 0);
 
-#if defined(PLATFORM_ANDROID)
+#if defined(PLATFORM_ANDROID) || defined(PLATFORM_IOS)
 	// Move all windows up for active text input, if needed
 	if (ImGui::GetIO().WantTextInput && ImGuiHelpers::mActiveInputRect != Recti())
 	{
@@ -327,7 +327,7 @@ void ImGuiIntegration::refreshImGuiStyle()
 	style.CellPadding.y = uiScale * 2.0f;
 
 	// On mobile, increase touch-sensitive areas for buttons and other interactable objects
-#if defined(PLATFORM_ANDROID) || defined(PLATFORM_WEB)
+#if defined(PLATFORM_ANDROID) || defined(PLATFORM_IOS) || defined(PLATFORM_WEB)
 	style.TouchExtraPadding.x = uiScale * 4.0f;
 	style.TouchExtraPadding.y = uiScale * 4.0f;
 #else
