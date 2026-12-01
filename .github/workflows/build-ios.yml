@@ -26,7 +26,8 @@ permissions:
 
 jobs:
   build-ios:
-    runs-on: macos-latest
+    # macos-15-intel: Apple Silicon runners were repeatedly unavailable (capacity). Builds still target iOS arm64.
+    runs-on: macos-15-intel
     timeout-minutes: 90
 
     steps:
