@@ -105,7 +105,7 @@ Go back to the app and tap **Check again** (or open the app again). The game sho
 
 - **Touch controls** appear on the screen. You can change them in **Options**.
 - **Controllers:** Bluetooth controllers (Xbox, PlayStation, MFi, Switch Pro) work too. Connect them in **Settings > Bluetooth** first.
-- **Sound:** if you hear nothing, check that your iPhone's silent switch (or Silent Mode) is off and the volume is up.
+- **Sound:** the game plays sound even when the silent switch (or Silent Mode) is on, like video apps do. Use the volume buttons to make it quieter. Music from other apps pauses while the game plays. If you hear nothing, turn the volume up and check that no Bluetooth headphones are connected.
 - To leave the game, swipe up from the bottom edge **twice** (the first swipe is ignored, so you don't leave by accident).
 
 Your **settings and saves** are kept in the same **Sonic 3 A.I.R.** folder.

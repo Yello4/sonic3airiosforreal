@@ -566,6 +566,7 @@ namespace IOSPlatform
 		SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 		SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, "2");		// Dim the home indicator, and require a second swipe to leave the app (avoids leaving by accident while playing)
 		SDL_SetHint(SDL_HINT_IDLE_TIMER_DISABLED, "1");			// Don't let the screen turn off while playing with a controller
+		SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, "playback");		// AVAudioSessionCategoryPlayback: sound plays even with the silent switch on (like video apps and most games), other apps' music pauses; must be set before SDL audio init
 
 		iosLog("iOS startup done, starting the engine");
 		return true;
