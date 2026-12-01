@@ -35,6 +35,9 @@ namespace rmx
 
 		void quit();
 
+		// App lifecycle (only set on iOS at the moment)
+		bool isInBackground() const		{ return mInBackground; }
+
 		// Time measurement
 		float getTime() const			{ return mTotalTime; }
 		float getTimeDifference() const	{ return mTimeDifference; }
@@ -67,6 +70,7 @@ namespace rmx
 		void mousewheel(const SDL_MouseWheelEvent& ev);
 		void update();
 		void render();
+		void setInBackground(bool inBackground);
 
 	private:
 		// Root element
@@ -74,6 +78,7 @@ namespace rmx
 
 		bool   mInitialized = false;
 		bool   mRunning = false;
+		bool   mInBackground = false;
 		uint32 mTicks = 0;
 		float  mTotalTime = 0.0f;
 		float  mTimeDifference = 0.0f;

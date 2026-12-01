@@ -122,6 +122,10 @@ private:
 	bool createWindow();
 	void destroyWindow();
 
+#if defined(PLATFORM_IOS)
+	static int SDLCALL appLifecycleEventWatch(void* userdata, SDL_Event* evnt);
+#endif
+
 private:
 	EngineDelegateInterface& mDelegate;
 	ArgumentsReader& mArguments;

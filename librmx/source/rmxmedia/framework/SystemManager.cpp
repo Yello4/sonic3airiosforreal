@@ -101,6 +101,18 @@ namespace rmx
 				case SDL_MOUSEMOTION:
 					mInputContext.applyMousePos(evnt.motion.x, evnt.motion.y);
 					break;
+
+			#if defined(PLATFORM_IOS)
+				// iOS does not allow OpenGL calls in the background, and may kill the app there at any time
+				case SDL_APP_WILLENTERBACKGROUND:
+				case SDL_APP_DIDENTERBACKGROUND:
+					setInBackground(true);
+					break;
+
+				case SDL_APP_DIDENTERFOREGROUND:
+					setInBackground(false);
+					break;
+			#endif
 			}
 
 			mRoot.sdlEvent(evnt);
@@ -201,13 +213,43 @@ namespace rmx
 		mRoot.removeChild(app);
 	}
 
+	void SystemManager::setInBackground(bool inBackground)
+	{
+		if (mInBackground == inBackground)
+			return;
+
+		mInBackground = inBackground;
+
+		// Pause audio output while in the background, resume afterwards
+		if (FTX::Audio.valid())
+			FTX::Audio->playAudio(!inBackground);
+	}
+
 	void SystemManager::mainLoop()
 	{
+		if (mInBackground)
+		{
+			// Only look for events (to notice the return to the foreground), but no update and especially no rendering
+			checkSDLEvents();
+			if (mInBackground)
+			{
+				// Don't busy-loop
+				SDL_Delay(50);
+				return;
+			}
+
+			// Back in the foreground: Don't count the time spent in the background
+			mTicks = SDL_GetTicks();
+		}
+
 		mRoot.beginFrame();
 
 		checkSDLEvents();
-		update();
-		render();
+		if (!mInBackground)
+		{
+			update();
+			render();
+		}
 
 		mRoot.endFrame();
 

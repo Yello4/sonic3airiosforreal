@@ -333,8 +333,30 @@ void EngineMain::run()
 	RMX_LOG_INFO("Starting main application loop");
 
 	Application application;
+#if defined(PLATFORM_IOS)
+	SDL_AddEventWatch(&EngineMain::appLifecycleEventWatch, this);
+#endif
 	FTX::System->run(application);
+#if defined(PLATFORM_IOS)
+	SDL_DelEventWatch(&EngineMain::appLifecycleEventWatch, this);
+#endif
 }
+
+#if defined(PLATFORM_IOS)
+int SDLCALL EngineMain::appLifecycleEventWatch(void* userdata, SDL_Event* evnt)
+{
+	// This gets called by SDL directly while the OS informs the app (from inside SDL_PollEvent on the main thread),
+	//  i.e. before iOS suspends the app - and iOS may kill a suspended app at any time without a regular shutdown
+	if (evnt->type == SDL_APP_WILLENTERBACKGROUND || evnt->type == SDL_APP_DIDENTERBACKGROUND)
+	{
+		EngineMain& engineMain = *static_cast<EngineMain*>(userdata);
+		RMX_LOG_INFO("App entering background, saving settings");
+		engineMain.mInternal.mModManager.copyModSettingsToConfig();
+		Configuration::instance().saveSettings();
+	}
+	return 1;
+}
+#endif
 
 void EngineMain::shutdown()
 {
