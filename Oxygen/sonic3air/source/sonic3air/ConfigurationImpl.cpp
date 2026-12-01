@@ -59,7 +59,20 @@ void ConfigurationImpl::preLoadInitialization()
 {
 	SharedDatabase::initialize();
 
-	mCompiledScriptSavePath = L"saves/scripts.bin";
+#if defined(PLATFORM_IOS)
+	// The working directory is inside the read-only app bundle on iOS, so cache the compiled scripts in the app data (Documents) instead
+	//  -> Loading from there on the next launch saves compiling all scripts from source again
+	//  -> The file name contains the build version, so that an app update never tries (and fails with an error) to load an outdated cache
+	if (!mAppDataPath.empty())
+	{
+		FTX::FileSystem->createDirectory(mAppDataPath + L"saves");
+		mCompiledScriptSavePath = mAppDataPath + L"saves/scripts_" + String(BUILD_STRING).toStdWString() + L".bin";
+	}
+	else
+#endif
+	{
+		mCompiledScriptSavePath = L"saves/scripts.bin";
+	}
 }
 
 bool ConfigurationImpl::loadConfigurationInternal(JsonSerializer& serializer)
