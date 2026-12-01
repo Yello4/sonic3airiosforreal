@@ -775,6 +775,12 @@ bool EngineMain::createWindow()
 		const int displayIndex = config.mDisplayIndex;
 
 		uint32 flags = useOpenGL ? SDL_WINDOW_OPENGL : 0;
+	#if defined(PLATFORM_IOS)
+		// Render at the native (Retina) resolution, otherwise iOS upscales a drawable in point size
+		//  -> SDL window sizes and mouse positions stay in points, rmx::VideoManager and rmx::SystemManager convert to pixels
+		if (useOpenGL)
+			flags |= SDL_WINDOW_ALLOW_HIGHDPI;
+	#endif
 		switch (config.mWindowMode)
 		{
 			case Configuration::WindowMode::WINDOWED:
@@ -841,6 +847,20 @@ bool EngineMain::createWindow()
 				else
 				{
 					RMX_LOG_INFO("Could not get iOS window framebuffer: " << SDL_GetError());
+				}
+			#endif
+			#if defined(PLATFORM_IOS)
+				// Use the drawable size in pixels as screen size (only known for sure after the OpenGL context and view got created)
+				{
+					int drawableWidth = 0;
+					int drawableHeight = 0;
+					SDL_GL_GetDrawableSize(mSDLWindow, &drawableWidth, &drawableHeight);
+					RMX_LOG_INFO("iOS window size: " << videoConfig.mWindowRect.width << " x " << videoConfig.mWindowRect.height << " points, drawable size: " << drawableWidth << " x " << drawableHeight << " pixels");
+					if (drawableWidth > 0 && drawableHeight > 0)
+					{
+						videoConfig.mWindowRect.width = drawableWidth;
+						videoConfig.mWindowRect.height = drawableHeight;
+					}
 				}
 			#endif
 				RMX_LOG_INFO("Vsync setup...");

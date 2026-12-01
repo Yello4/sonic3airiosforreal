@@ -99,8 +99,12 @@ namespace rmx
 					break;
 
 				case SDL_MOUSEMOTION:
-					mInputContext.applyMousePos(evnt.motion.x, evnt.motion.y);
+				{
+					Vec2i position(evnt.motion.x, evnt.motion.y);
+					windowToScreenPosition(position);
+					mInputContext.applyMousePos(position.x, position.y);
 					break;
+				}
 
 			#if defined(PLATFORM_IOS)
 				// iOS does not allow OpenGL calls in the background, and may kill the app there at any time
@@ -162,10 +166,30 @@ namespace rmx
 		ev.button = (evnt.button <= 3) ? buttonMap[evnt.button-1] : (MouseButton)(evnt.button-3);
 		ev.state = (evnt.type == SDL_MOUSEBUTTONDOWN);
 		ev.position.set(evnt.x, evnt.y);
+		windowToScreenPosition(ev.position);
 		mInputContext.applyEvent(ev);
 
 		mCurrentEventConsumed = false;
 		mRoot.mouse(ev);
+	}
+
+	void SystemManager::windowToScreenPosition(Vec2i& position) const
+	{
+	#if defined(PLATFORM_IOS)
+		// SDL mouse positions are in window coordinates (points on iOS), but the screen size can be in pixels (see "VideoManager::reshape")
+		if (!FTX::Video.valid() || nullptr == FTX::Video->getMainWindow())
+			return;
+
+		int windowWidth = 0;
+		int windowHeight = 0;
+		SDL_GetWindowSize(FTX::Video->getMainWindow(), &windowWidth, &windowHeight);
+		const Vec2i screenSize = FTX::Video->getScreenSize();
+		if (windowWidth > 0 && windowHeight > 0 && (screenSize.x != windowWidth || screenSize.y != windowHeight))
+		{
+			position.x = position.x * screenSize.x / windowWidth;
+			position.y = position.y * screenSize.y / windowHeight;
+		}
+	#endif
 	}
 
 	void SystemManager::mousewheel(const SDL_MouseWheelEvent& evnt)

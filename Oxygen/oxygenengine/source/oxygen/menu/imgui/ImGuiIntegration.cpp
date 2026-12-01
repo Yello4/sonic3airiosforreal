@@ -214,7 +214,7 @@ void ImGuiIntegration::endFrame()
 	// Move all windows up for active text input, if needed
 	if (ImGui::GetIO().WantTextInput && ImGuiHelpers::mActiveInputRect != Recti())
 	{
-		const int maxY = FTX::screenHeight() * 2/5;
+		const int maxY = (int)ImGui::GetIO().DisplaySize.y * 2/5;	// Not using the screen size here, which can be in pixels while ImGui works in points (on iOS)
 		const int diffY = ImGuiHelpers::mActiveInputRect.getEndPos().y - maxY;
 		if (diffY > 0)
 			mGlobalScreenOffset.y -= diffY;

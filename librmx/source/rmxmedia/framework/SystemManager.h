@@ -68,6 +68,7 @@ namespace rmx
 		void textinput(const SDL_TextInputEvent& ev);
 		void mouse(const SDL_MouseButtonEvent& ev);
 		void mousewheel(const SDL_MouseWheelEvent& ev);
+		void windowToScreenPosition(Vec2i& position) const;
 		void update();
 		void render();
 		void setInBackground(bool inBackground);

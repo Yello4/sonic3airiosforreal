@@ -194,6 +194,23 @@ namespace rmx
 
 	void VideoManager::reshape(int width, int height)
 	{
+	#if defined(PLATFORM_IOS)
+		// With SDL_WINDOW_ALLOW_HIGHDPI, SDL reports window sizes in points, but OpenGL renders in pixels
+		//  -> The screen size is the drawable size in pixels then
+		const uint32 highDpiGLFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_ALLOW_HIGHDPI;
+		if (nullptr != mMainWindow && (SDL_GetWindowFlags(mMainWindow) & highDpiGLFlags) == highDpiGLFlags)
+		{
+			int drawableWidth = 0;
+			int drawableHeight = 0;
+			SDL_GL_GetDrawableSize(mMainWindow, &drawableWidth, &drawableHeight);
+			if (drawableWidth > 0 && drawableHeight > 0)
+			{
+				width = drawableWidth;
+				height = drawableHeight;
+			}
+		}
+	#endif
+
 		// Called e.g. when window size changed
 		if (mVideoConfig.mWindowRect.width == width && mVideoConfig.mWindowRect.height == height)
 			return;
